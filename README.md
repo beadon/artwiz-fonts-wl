@@ -5,7 +5,7 @@ A set of modified [artwiz fonts][] ([original site][]) based on [artwiz-aleczapk
 
  * Full [ISO/IEC 8859-1][] support (German, Portuguese, Swedish etc. characters; equivalent to the [Basic Latin][] and
     [Latin-1 Supplement][] blocks of [Unicode][])
- * Glyph names matching standard Unicode character names, 
+ * Glyph names matching standard Unicode character names,
  * A bold variant of each font. (based on artwiz-latin1's bold fonts, but with some fixes; most notably, font bounding
     box corrections)
 
@@ -158,6 +158,15 @@ include "/home/your_home/.gtkrc.mine"
 ```
 
 (`your_home` is just an example)
+
+
+Regenerating the project banner
+-------------------------------
+
+```bash
+poetry install
+poetry run python scripts/generate-banner.py;
+```
 
 
 License
