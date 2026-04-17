@@ -109,7 +109,19 @@ test-arrow = ["arro3-compute", "arro3-core", "nanoarrow", "pyarrow"]
 tests = ["check-manifest", "coverage (>=7.4.2)", "defusedxml", "markdown2", "olefile", "packaging", "pyroma (>=5)", "pytest", "pytest-cov", "pytest-timeout", "pytest-xdist", "trove-classifiers (>=2024.10.12)"]
 xmp = ["defusedxml"]
 
+[[package]]
+name = "sparse-list"
+version = "1.0"
+description = "A list where most values will be None (or some other default)"
+optional = false
+python-versions = "*"
+groups = ["main"]
+files = [
+    {file = "sparse_list-1.0-py3-none-any.whl", hash = "sha256:eedc0954e915764b603abd805047974105f3da2246d95aa4a0268e5199650fda"},
+    {file = "sparse_list-1.0.tar.gz", hash = "sha256:7bd4178f8528c6534a963985bcb2669a78759d4a0f7c24d54560d4f24ce3878c"},
+]
+
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.14"
-content-hash = "1d5fb78940c803a487e353bf16f6784896f2ff9a8054381467843c8f411dac9c"
+content-hash = "ac4f9d0796d2053cba4eaf6002c5deed0df474a235aaa3df2fa3033cc5af4a46"

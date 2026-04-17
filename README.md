@@ -21,6 +21,100 @@ A set of modified [artwiz fonts][] ([original site][]) based on [artwiz-aleczapk
 [Unicode]: https://en.wikipedia.org/wiki/Unicode
 
 
+Fonts
+-----
+
+`anorexia-bold.bdf`:
+![anorexia-bold.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/anorexia-bold.bdf.png)
+
+`anorexia.bdf`:
+![anorexia.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/anorexia.bdf.png)
+
+`aqui-bold.bdf`:
+![aqui-bold.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/aqui-bold.bdf.png)
+
+`aqui.bdf`:
+![aqui.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/aqui.bdf.png)
+
+`cure-bold.bdf`:
+![cure-bold.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/cure-bold.bdf.png)
+
+`cure.bdf`:
+![cure.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/cure.bdf.png)
+
+`drift-bold.bdf`:
+![drift-bold.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/drift-bold.bdf.png)
+
+`drift-unicode.bdf`:
+![drift-unicode.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/drift-unicode.bdf.png)
+
+`drift.bdf`:
+![drift.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/drift.bdf.png)
+
+`edges-bold.bdf`:
+![edges-bold.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/edges-bold.bdf.png)
+
+`edges.bdf`:
+![edges.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/edges.bdf.png)
+
+`fkp.bdf`:
+![fkp.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/fkp.bdf.png)
+
+`gelly-bold.bdf`:
+![gelly-bold.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/gelly-bold.bdf.png)
+
+`gelly.bdf`:
+![gelly.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/gelly.bdf.png)
+
+`glisp-bold.bdf`:
+![glisp-bold.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/glisp-bold.bdf.png)
+
+`glisp.bdf`:
+![glisp.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/glisp.bdf.png)
+
+`kates-bold.bdf`:
+![kates-bold.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/kates-bold.bdf.png)
+
+`kates.bdf`:
+![kates.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/kates.bdf.png)
+
+`lime-bold.bdf`:
+![lime-bold.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/lime-bold.bdf.png)
+
+`lime.bdf`:
+![lime.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/lime.bdf.png)
+
+`mints-mild-bold.bdf`:
+![mints-mild-bold.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/mints-mild-bold.bdf.png)
+
+`mints-mild.bdf`:
+![mints-mild.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/mints-mild.bdf.png)
+
+`mints-strong-bold.bdf`:
+![mints-strong-bold.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/mints-strong-bold.bdf.png)
+
+`mints-strong.bdf`:
+![mints-strong.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/mints-strong.bdf.png)
+
+`nu-bold.bdf`:
+![nu-bold.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/nu-bold.bdf.png)
+
+`nu.bdf`:
+![nu.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/nu.bdf.png)
+
+`smoothansi-bold.bdf`:
+![smoothansi-bold.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/smoothansi-bold.bdf.png)
+
+`smoothansi.bdf`:
+![smoothansi.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/smoothansi.bdf.png)
+
+`snap-bold.bdf`:
+![snap-bold.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/snap-bold.bdf.png)
+
+`snap.bdf`:
+![snap.bdf preview](https://codeberg.org/whitelynx/artwiz-fonts-wl/raw/branch/main/previews/snap.bdf.png)
+
+
 Prerequisites
 -------------
 
