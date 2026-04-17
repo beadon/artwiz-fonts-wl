@@ -55,13 +55,15 @@ def generate_preview_image(filename):
 
     font = bdf_font.to_imagefont()
 
-    image = Image.new(mode='RGB', size=(1214, 1), color='#ffffff')
+    background_color = '#1d262f'
+
+    image = Image.new(mode='RGB', size=(1214, 1), color=background_color)
     draw = ImageDraw.Draw(im=image)
 
     (left, top, right, bottom) = draw.textbbox(xy=(0, 0), text=filename, font=font)
     line_height = bottom
 
-    image = Image.new(mode='RGB', size=(image.width, line_height * 2 + 5), color='#333')
+    image = Image.new(mode='RGB', size=(image.width, line_height * 2 + 5), color=background_color)
     draw = ImageDraw.Draw(im=image)
 
     draw.text(xy=(0, 0), text=filename, font=font, fill='white')
@@ -78,7 +80,7 @@ def generate_preview_image(filename):
             next_pos = (5, next_pos[1] + line_height + 1)
 
             old_image = image
-            image = Image.new(mode='RGB', size=(image.width, next_pos[1] + 5), color='#333')
+            image = Image.new(mode='RGB', size=(image.width, next_pos[1] + 5), color=background_color)
             image.paste(old_image)
             old_image = None
 
