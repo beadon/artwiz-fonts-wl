@@ -276,3 +276,16 @@ The Artwiz fonts were originally released under the [ZIWTRA B00GIE LICENSE
 (ZBL)][ZBL].
 
 [ZBL]: https://web.archive.org/web/20011214092005/http://artwiz.artramp.org/LICENSE
+
+### GPL-2.0 License Summary
+
+- ✅ Commercial use
+- ✅ Distribution
+- ✅ Modification
+- ✅ Private use
+- ❗ License and copyright notice required
+- ❗ Disclose source
+- ❗ Same license
+- ❗ State changes
+- ❌ Liability
+- ❌ Warranty
