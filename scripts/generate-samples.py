@@ -84,15 +84,15 @@ def generate_preview_image(filename):
             image.paste(old_image)
             old_image = None
 
-            draw = ImageDraw.Draw(im=image)
-
         x_min, y_min, x_max, y_max = dst
         actual_pos = (
             next_pos[0] + x_min,
             next_pos[1] + y_min,
         )
 
-        #print(f"image.paste(im={im!r}, box={actual_pos}, mask={im!r})")
+        # Paste the glyph image from the font directly instead of using draw.text(), because font
+        # objects returned by Image.core.font() don't support character ordinals above 255, and
+        # we have fonts with Unicode characters.
         image.paste(im=im, box=actual_pos, mask=im)
 
         next_pos = (next_pos[0] + x_max + 1, next_pos[1])
