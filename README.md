@@ -1,11 +1,21 @@
 Description
 -----------
 
+---
+
+[![Moved to Codeberg](https://img.shields.io/badge/moved_to-Codeberg-%232185D0?logo=codeberg&logoColor=white)][codeberg project]
+
+**Notice: This project has [moved to Codeberg.org][codeberg project]. All further development will take place there.**
+
+[codeberg project]: https://codeberg.org/whitelynx/artwiz-fonts-wl
+
+---
+
 A set of modified [artwiz fonts][] ([original site][]) based on [artwiz-aleczapka][] and [artwiz-latin1][], with:
 
  * Full [ISO/IEC 8859-1][] support (German, Portuguese, Swedish etc. characters; equivalent to the [Basic Latin][] and
     [Latin-1 Supplement][] blocks of [Unicode][])
- * Glyph names matching standard Unicode character names, 
+ * Glyph names matching standard Unicode character names,
  * A bold variant of each font. (based on artwiz-latin1's bold fonts, but with some fixes; most notably, font bounding
     box corrections)
  * Pixel-exact vector (TrueType) versions of every font, usable in modern GTK/Qt apps, browsers and terminals that no
