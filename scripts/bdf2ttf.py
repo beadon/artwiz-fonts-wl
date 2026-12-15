@@ -7,7 +7,7 @@ pixels, so a font with PIXEL_SIZE 10 renders pixel-exact at 10, 20, 30 ... px
 (with hinting off; see --fontconfig).
 
   bdf2ttf.py lime.bdf build/lime.ttf
-  bdf2ttf.py --advance 5 --family "Lime Narrow Vector" lime.bdf build/lime-narrow.ttf
+  bdf2ttf.py --advance 5 --ascent 8 --family "Lime Narrow Vector" lime.bdf build/lime-narrow.ttf
   bdf2ttf.py --fontconfig build/75-artwiz-fonts-wl-vector.conf build/*.ttf
 
 Requires fontTools (python3-fonttools).
@@ -131,25 +131,39 @@ def family_name(bdf):
     return f"{stem.replace('-', ' ').title()} Vector"
 
 
-def build(bdf, out, family=None, advance=None):
-    props, src = read_bdf(bdf)
-    unicode_font = props.get("CHARSET_REGISTRY", "").upper() == "ISO10646"
-    pixel_size = int(props.get("PIXEL_SIZE", 10))
-    ascent, descent = int(props["FONT_ASCENT"]), int(props["FONT_DESCENT"])
-    bold = props.get("WEIGHT_NAME", "").lower() == "bold"
-    family = family or family_name(bdf)
-    style = "Bold" if bold else "Regular"
+def line_metrics(props, ascent=None):
+    """(ascent, descent) in pixels: the BDF's, or the given ascent instead."""
+    return (ascent if ascent is not None else int(props["FONT_ASCENT"])), int(props["FONT_DESCENT"])
 
-    chars = {}  # unicode -> glyph
+
+def select_chars(props, src, ascent, descent):
+    """Unicode code point -> glyph for every character the TTF will contain."""
+    chars = {}
     for code, g in src.items():
         if code >= 32 and not 0x7F <= code < 0xA0:
             chars[code] = g
-    if not unicode_font:
+    if props.get("CHARSET_REGISTRY", "").upper() != "ISO10646":
         for slot, uni in DEC_GRAPHICS.items():
-            if slot in src and src[slot]["pixels"] and uni not in chars:
-                chars[uni] = src[slot]
+            if slot not in src or uni in chars:
+                continue
+            # These were drawn for X terminals that clip each row, and some reach well
+            # above the line. Trim them to the line so box lines meet row to row.
+            pixels = {(x, y) for x, y in src[slot]["pixels"] if -descent <= y < ascent}
+            if pixels:
+                chars[uni] = dict(src[slot], pixels=pixels)
     if 0xA0 not in chars and 0x20 in chars:
         chars[0xA0] = chars[0x20]
+    return chars
+
+
+def build(bdf, out, family=None, advance=None, ascent=None):
+    props, src = read_bdf(bdf)
+    pixel_size = int(props.get("PIXEL_SIZE", 10))
+    ascent, descent = line_metrics(props, ascent)
+    bold = props.get("WEIGHT_NAME", "").lower() == "bold"
+    family = family or family_name(bdf)
+    style = "Bold" if bold else "Regular"
+    chars = select_chars(props, src, ascent, descent)
 
     advances = {c: (advance or g["advance"]) for c, g in chars.items()}
     monospace = len(set(advances.values())) == 1
@@ -240,13 +254,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--family", help='family name (default: from the file name, e.g. "Lime Vector")')
     ap.add_argument("--advance", type=int, help="force every glyph to this advance width, in pixels")
+    ap.add_argument("--ascent", type=int, help="line ascent in pixels instead of FONT_ASCENT "
+                    "(taller glyphs keep their shape and overflow the line)")
     ap.add_argument("--fontconfig", metavar="CONF", help="write a fontconfig rule for the given .ttf files")
     ap.add_argument("files", nargs="+")
     args = ap.parse_args()
     if args.fontconfig:
         write_fontconfig(args.fontconfig, args.files)
     elif len(args.files) == 2:
-        build(args.files[0], args.files[1], args.family, args.advance)
+        build(args.files[0], args.files[1], args.family, args.advance, args.ascent)
     else:
         ap.error("give one BDF and one output .ttf")
 

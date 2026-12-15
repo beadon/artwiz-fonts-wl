@@ -92,12 +92,18 @@ rule into `~/.config/fontconfig/conf.d/`, and then regenerate the fontconfig cac
 `lime.bdf` becomes **Lime Vector**, `mints-mild-bold.bdf` becomes **Mints Mild Vector Bold**, and so on. There is
 also **Lime Narrow Vector**, which is lime at 5 px spacing (6 px for bold) instead of 7 px.
 
+Both limes use a 10 px line (8 px above the baseline, 2 below), like the classic `lime.fon`, to fit more text in a
+terminal. The BDF declares 11 px; only a dozen accented capitals (À É Ô and so on) and ¥ need the extra row, and they
+overflow the line by 1 px.
+
 Each pixel becomes a square in the outline, so the fonts look exactly like the bitmaps. For a perfectly crisp result,
 use the font's pixel size or a multiple of it (lime: 10, 20, 30 px; kates: 14, 28 px). Other sizes still work and
 just look slightly uneven, like a scaled screenshot. On a 96 DPI screen, 10 px is 7.5 pt.
 
 The DEC line-drawing glyphs that X11 fonts keep in slots 0x01-0x1F (as used by xterm) are mapped to their Unicode
-characters (`─ │ ┌ ┐ └ ┘ ├ ┤ ┬ ┴ ┼ ◆ ▒` and others), so box drawing works in modern terminals.
+characters (`─ │ ┌ ┐ └ ┘ ├ ┤ ┬ ┴ ┼ ◆ ▒` and others), so box drawing works in modern terminals. Some were drawn
+taller than the line for X terminals, which clip each row; they are trimmed to the line so box lines meet row to row,
+and the few that sit entirely outside it (such as `⎺`) are left out.
 
 Hinting must stay off for the result to be pixel-exact: the outlines already sit on the pixel grid, and FreeType's
 auto-hinter would move some accents up by a pixel. The fonts carry minimal TrueType programs so FreeType does not
@@ -110,6 +116,9 @@ To convert one font by hand, e.g. with a different spacing:
 python3 scripts/bdf2ttf.py --advance 6 --family "Snap Narrow Vector" snap.bdf snap-narrow.ttf
 python3 scripts/check-ttf.py --advance 6 snap.bdf snap-narrow.ttf
 ```
+
+`--ascent N` sets the line's height above the baseline in pixels, instead of the BDF's `FONT_ASCENT` (pass the
+same option to `check-ttf.py`).
 
 
 ### Fontconfig configuration

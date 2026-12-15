@@ -5,7 +5,7 @@ Fills every glyph outline at each pixel centre (nonzero winding, as TrueType
 renderers do) and compares the result with the bitmap. Also checks advances and
 the character map.
 
-  check-ttf.py lime.bdf build/lime.ttf [--advance 5]
+  check-ttf.py lime.bdf build/lime.ttf [--advance 5] [--ascent 8]
 """
 import argparse
 import sys
@@ -51,17 +51,22 @@ def rasterize(font, name):
     return filled
 
 
-def check(bdf, ttf, advance=None):
+def check(bdf, ttf, advance=None, ascent=None):
     props, src = bdf2ttf.read_bdf(bdf)
     font = TTFont(ttf)
     cmap = font.getBestCmap()
     hmtx = font["hmtx"]
-    expected = {c: g for c, g in src.items() if c >= 32 and not 0x7F <= c < 0xA0}
-    if props.get("CHARSET_REGISTRY", "").upper() != "ISO10646":
-        for slot, uni in bdf2ttf.DEC_GRAPHICS.items():
-            if slot in src and src[slot]["pixels"] and uni not in expected:
-                expected[uni] = src[slot]
+    ascent, descent = bdf2ttf.line_metrics(props, ascent)
+    expected = bdf2ttf.select_chars(props, src, ascent, descent)
     problems = []
+    if (font["hhea"].ascent, font["hhea"].descent) != (ascent * PX, -descent * PX):
+        problems.append(f"line metrics {font['hhea'].ascent}/{font['hhea'].descent} "
+                        f"!= {ascent * PX}/{-descent * PX}")
+    for uni in bdf2ttf.DEC_GRAPHICS.values():  # line drawing from DEC slots stays inside the line
+        if uni in src:  # the font has its own glyph (e.g. Latin-1 °), not a DEC one
+            continue
+        if uni in cmap and any(not -descent <= y < ascent for _, y in rasterize(font, cmap[uni])):
+            problems.append(f"U+{uni:04X} {chr(uni)!r}: reaches outside the line")
     for code, g in sorted(expected.items()):
         name = cmap.get(code)
         if name is None:
@@ -80,8 +85,9 @@ def main():
     ap.add_argument("bdf")
     ap.add_argument("ttf")
     ap.add_argument("--advance", type=int)
+    ap.add_argument("--ascent", type=int)
     args = ap.parse_args()
-    count, problems = check(args.bdf, args.ttf, args.advance)
+    count, problems = check(args.bdf, args.ttf, args.advance, args.ascent)
     status = "ok" if not problems else f"{len(problems)} PROBLEMS"
     print(f"{Path(args.ttf).name}: {count} glyphs, {status}")
     for p in problems[:20]:
