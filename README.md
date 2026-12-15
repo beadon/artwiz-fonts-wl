@@ -5,9 +5,11 @@ Description
 
 ---
 
-[![Moved to Codeberg](https://img.shields.io/badge/moved_to-Codeberg-%232185D0?logo=codeberg&logoColor=white)][codeberg project]
+[![Upstream on Codeberg](https://img.shields.io/badge/upstream-Codeberg-%232185D0?logo=codeberg&logoColor=white)][codeberg project]
 
-**Notice: This project has [moved to Codeberg.org][codeberg project]. All further development will take place there.**
+**About this fork:** the upstream project, [whitelynx/artwiz-fonts-wl][codeberg project], has moved to Codeberg.org,
+where its development continues. This fork follows upstream and adds pixel-exact vector (TrueType) versions of every
+font: see [Vector fonts](#vector-fonts) and the [CHANGELOG](CHANGELOG).
 
 [codeberg project]: https://codeberg.org/whitelynx/artwiz-fonts-wl
 
