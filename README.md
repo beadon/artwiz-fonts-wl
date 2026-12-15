@@ -8,6 +8,8 @@ A set of modified [artwiz fonts][] ([original site][]) based on [artwiz-aleczapk
  * Glyph names matching standard Unicode character names, 
  * A bold variant of each font. (based on artwiz-latin1's bold fonts, but with some fixes; most notably, font bounding
     box corrections)
+ * Pixel-exact vector (TrueType) versions of every font, usable in modern GTK/Qt apps, browsers and terminals that no
+    longer load bitmap fonts. See [Vector fonts](#vector-fonts).
 
 [artwiz fonts]: https://web.archive.org/web/20201021124738/https://en.wikipedia.org/wiki/Artwiz_fonts
 [original site]: https://web.archive.org/web/20011215030159/http://artwiz.artramp.org/index.phtml?section=files&browse=fonts
@@ -28,6 +30,10 @@ For OTF output:
 For PCF (legacy) output:
 - [bdftopcf](https://www.x.org/releases/X11R7.7/doc/man/man1/bdftopcf.1.xhtml)
 
+For TTF (vector) output:
+- Python 3 with [fontTools](https://github.com/fonttools/fonttools) (`python3-fonttools` on Debian/Ubuntu,
+  `python-fonttools` on Arch)
+
 
 Building
 --------
@@ -38,9 +44,10 @@ Building is rather straightforward:
 make
 ```
 
-This will create a `build` directory, and create generated `.pcf` and `.otf` files there.
+This will create a `build` directory, and create generated `.pcf`, `.otf` and `.ttf` files there.
 
-You can opt to only generate either `.pcf` or `.otf` files by running `make pcf` or `make otf`.
+You can opt to only generate one kind by running `make pcf`, `make otf` or `make ttf`.
+`make check-ttf` verifies every `.ttf` against its `.bdf`, pixel for pixel.
 
 If you wish to clean up the build output, you can run `make clean`.
 
@@ -62,18 +69,47 @@ This will install the fonts to `/usr/share/fonts/artwiz-fonts-wl`, and create th
 You may specify values for the `DESTDIR`, `SYSCONFDIR`, `PREFIX`, `FONTDIR`, or `TARGET` variables after `make` in order to override the default paths.
 (defaults: `DESTDIR=/`, `SYSCONFDIR=/etc`, `PREFIX=/usr`, `FONTDIR=$(PREFIX)/share/fonts`, `TARGET=$(FONTDIR)/artwiz-fonts-wl`)
 
-You can also opt to only install either `.pcf` or `.otf` fonts using `sudo make install-pcf` or `sudo make install-otf`.
+You can also opt to only install one kind using `sudo make install-pcf`, `sudo make install-otf` or
+`sudo make install-ttf`. The TTF install also adds `/etc/fonts/conf.d/75-artwiz-fonts-wl-vector.conf`
+(see [Vector fonts](#vector-fonts)).
 
 
 ### Home directory installation
 
-Currently, only the OTF variant can be installed in your home directory.
+The OTF and TTF variants can be installed in your home directory.
 
 ```bash
 make install-user
 ```
 
-This will install the `.otf` fonts into `~/.fonts/artwiz-fonts-wl/`, and then regenerate the fontconfig cache for the current user.
+This will install the `.otf` and `.ttf` fonts into `~/.local/share/fonts/artwiz-fonts-wl/`, the vector fonts' fontconfig
+rule into `~/.config/fontconfig/conf.d/`, and then regenerate the fontconfig cache for the current user.
+
+
+### Vector fonts
+
+`make ttf` converts every `.bdf` into a TrueType font named after the file, with `Vector` appended:
+`lime.bdf` becomes **Lime Vector**, `mints-mild-bold.bdf` becomes **Mints Mild Vector Bold**, and so on. There is
+also **Lime Narrow Vector**, which is lime at 5 px spacing (6 px for bold) instead of 7 px.
+
+Each pixel becomes a square in the outline, so the fonts look exactly like the bitmaps. For a perfectly crisp result,
+use the font's pixel size or a multiple of it (lime: 10, 20, 30 px; kates: 14, 28 px). Other sizes still work and
+just look slightly uneven, like a scaled screenshot. On a 96 DPI screen, 10 px is 7.5 pt.
+
+The DEC line-drawing glyphs that X11 fonts keep in slots 0x01-0x1F (as used by xterm) are mapped to their Unicode
+characters (`─ │ ┌ ┐ └ ┘ ├ ┤ ┬ ┴ ┼ ◆ ▒` and others), so box drawing works in modern terminals.
+
+Hinting must stay off for the result to be pixel-exact: the outlines already sit on the pixel grid, and FreeType's
+auto-hinter would move some accents up by a pixel. The fonts carry minimal TrueType programs so FreeType does not
+auto-hint them, and `75-artwiz-fonts-wl-vector.conf` turns hinting off for these families (for "slight" hinting,
+GNOME's default, which always auto-hints).
+
+To convert one font by hand, e.g. with a different spacing:
+
+```bash
+python3 scripts/bdf2ttf.py --advance 6 --family "Snap Narrow Vector" snap.bdf snap-narrow.ttf
+python3 scripts/check-ttf.py --advance 6 snap.bdf snap-narrow.ttf
+```
 
 
 ### Fontconfig configuration

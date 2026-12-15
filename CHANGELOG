@@ -1,3 +1,17 @@
+2.0.1 to next (unreleased)
+--------------------------
+
+* New `make ttf`: pixel-exact vector (TrueType) versions of every font, named
+  "<Font> Vector" (e.g. "Lime Vector"), plus "Lime Narrow Vector" at 5 px
+  spacing. DEC line-drawing glyphs are mapped to Unicode box-drawing characters.
+  (scripts/bdf2ttf.py)
+
+* New `make check-ttf`: verifies every TTF against its BDF, pixel for pixel.
+  (scripts/check-ttf.py)
+
+* `make install` / `make install-user` also install the TTFs and a fontconfig
+  rule (75-artwiz-fonts-wl-vector.conf) that turns hinting off for them.
+
 1.0 to 1.1 (22-December-2006)
 -----------
 
