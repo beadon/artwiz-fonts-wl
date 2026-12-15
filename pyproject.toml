@@ -1,0 +1,23 @@
+[project]
+name = "artwiz-fonts-wl"
+version = "0.1.0"
+description = "A set of modified artwiz fonts based on artwiz-aleczapka and artwiz-latin1."
+authors = [
+    {name = "David H. Bronke"}
+]
+license = "GPL-2.0"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "pillow (>=12.2.0,<13.0.0)",
+    "sparse-list (>=1.0,<2.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+
+[tool.poetry]
+package-mode = false
