@@ -8,6 +8,8 @@ A set of modified [artwiz fonts][] ([original site][]) based on [artwiz-aleczapk
  * Glyph names matching standard Unicode character names, 
  * A bold variant of each font. (based on artwiz-latin1's bold fonts, but with some fixes; most notably, font bounding
     box corrections)
+ * Pixel-exact vector (TrueType) versions of every font, usable in modern GTK/Qt apps, browsers and terminals that no
+    longer load bitmap fonts. See [Vector fonts](#vector-fonts).
 
 [artwiz fonts]: https://web.archive.org/web/20201021124738/https://en.wikipedia.org/wiki/Artwiz_fonts
 [original site]: https://web.archive.org/web/20011215030159/http://artwiz.artramp.org/index.phtml?section=files&browse=fonts
@@ -28,6 +30,10 @@ For OTF output:
 For PCF (legacy) output:
 - [bdftopcf](https://www.x.org/releases/X11R7.7/doc/man/man1/bdftopcf.1.xhtml)
 
+For TTF (vector) output:
+- Python 3 with [fontTools](https://github.com/fonttools/fonttools) (`python3-fonttools` on Debian/Ubuntu,
+  `python-fonttools` on Arch)
+
 
 Building
 --------
@@ -38,9 +44,10 @@ Building is rather straightforward:
 make
 ```
 
-This will create a `build` directory, and create generated `.pcf` and `.otf` files there.
+This will create a `build` directory, and create generated `.pcf`, `.otf` and `.ttf` files there.
 
-You can opt to only generate either `.pcf` or `.otf` files by running `make pcf` or `make otf`.
+You can opt to only generate one kind by running `make pcf`, `make otf` or `make ttf`.
+`make check-ttf` verifies every `.ttf` against its `.bdf`, pixel for pixel.
 
 If you wish to clean up the build output, you can run `make clean`.
 
@@ -62,18 +69,98 @@ This will install the fonts to `/usr/share/fonts/artwiz-fonts-wl`, and create th
 You may specify values for the `DESTDIR`, `SYSCONFDIR`, `PREFIX`, `FONTDIR`, or `TARGET` variables after `make` in order to override the default paths.
 (defaults: `DESTDIR=/`, `SYSCONFDIR=/etc`, `PREFIX=/usr`, `FONTDIR=$(PREFIX)/share/fonts`, `TARGET=$(FONTDIR)/artwiz-fonts-wl`)
 
-You can also opt to only install either `.pcf` or `.otf` fonts using `sudo make install-pcf` or `sudo make install-otf`.
+You can also opt to only install one kind using `sudo make install-pcf`, `sudo make install-otf` or
+`sudo make install-ttf`. The TTF install also adds `/etc/fonts/conf.d/75-artwiz-fonts-wl-vector.conf`
+(see [Vector fonts](#vector-fonts)).
 
 
 ### Home directory installation
 
-Currently, only the OTF variant can be installed in your home directory.
+The OTF and TTF variants can be installed in your home directory.
 
 ```bash
 make install-user
 ```
 
-This will install the `.otf` fonts into `~/.fonts/artwiz-fonts-wl/`, and then regenerate the fontconfig cache for the current user.
+This will install the `.otf` and `.ttf` fonts into `~/.local/share/fonts/artwiz-fonts-wl/`, the vector fonts' fontconfig
+rule into `~/.config/fontconfig/conf.d/`, and then regenerate the fontconfig cache for the current user.
+
+
+### Vector fonts
+
+`make ttf` converts every `.bdf` into a TrueType font named after the file, with `Vector` appended:
+`lime.bdf` becomes **Lime Vector**, `mints-mild-bold.bdf` becomes **Mints Mild Vector Bold**, and so on. There is
+also **Lime Narrow Vector**, which is lime at 5 px spacing (6 px for bold) instead of 7 px.
+
+Both limes use a 10 px line (8 px above the baseline, 2 below), like the classic `lime.fon`, to fit more text in a
+terminal. The BDF declares 11 px; only a dozen accented capitals (À É Ô and so on) and ¥ need the extra row, and they
+overflow the line by 1 px.
+
+Each pixel becomes a square in the outline, so the fonts look exactly like the bitmaps. See
+[Choosing a size](#choosing-a-size) for the sizes that render perfectly crisp.
+
+The DEC line-drawing glyphs that X11 fonts keep in slots 0x01-0x1F (as used by xterm) are mapped to their Unicode
+characters (`─ │ ┌ ┐ └ ┘ ├ ┤ ┬ ┴ ┼ ◆ ▒` and others), so box drawing works in modern terminals. Some were drawn
+taller than the line for X terminals, which clip each row; they are trimmed to the line so box lines meet row to row,
+and the few that sit entirely outside it (such as `⎺`) are left out.
+
+Hinting must stay off for the result to be pixel-exact: the outlines already sit on the pixel grid, and FreeType's
+auto-hinter would move some accents up by a pixel. The fonts carry minimal TrueType programs so FreeType does not
+auto-hint them, and `75-artwiz-fonts-wl-vector.conf` turns hinting off for these families (for "slight" hinting,
+GNOME's default, which always auto-hints).
+
+To convert one font by hand, e.g. with a different spacing:
+
+```bash
+python3 scripts/bdf2ttf.py --advance 6 --family "Snap Narrow Vector" snap.bdf snap-narrow.ttf
+python3 scripts/check-ttf.py --advance 6 snap.bdf snap-narrow.ttf
+```
+
+`--ascent N` sets the line's height above the baseline in pixels, instead of the BDF's `FONT_ASCENT` (pass the
+same option to `check-ttf.py`).
+
+
+### Choosing a size
+
+The vector fonts are perfectly crisp at the font's **native pixel size** and at whole multiples of it (2×, 3× …).
+Any other size works, but looks slightly uneven, like a screenshot scaled by a fraction.
+
+Most font pickers (GNOME Terminal, GTK and Qt apps, editors) take sizes in **points**, not pixels:
+
+    pixels = points × DPI / 72
+
+On a normal 96 DPI desktop, 1 pt is 1.33 px, so to ask for a given pixel size, set `points = pixels × 0.75`.
+So **lime at its native 10 px is size 7.5**, not 10. Size 9 gives 12 px (1.2×, uneven); 15 gives a crisp 20 px.
+Pickers that accept fractions (GNOME Terminal does) take `Lime Narrow Vector 7.5` directly.
+
+| Font | Native size | Line height | 96 DPI, 1× | 96 DPI, 2× |
+|---|---|---|---|---|
+| mints-mild | 8 px | 10 px | 6 pt | 12 pt |
+| mints-strong | 8 px | 9 px | 6 pt | 12 pt |
+| edges, gelly, lime, snap | 10 px | 10 px | 7.5 pt | 15 pt |
+| drift | 10 px | 11 px | 7.5 pt | 15 pt |
+| glisp | 11 px | 10 px | 8.25 pt | 16.5 pt |
+| anorexia, cure, nu | 11 px | 11 px | 8.25 pt | 16.5 pt |
+| aqui | 11 px | 13 px | 8.25 pt | 16.5 pt |
+| smoothansi | 13 px | 13 px | 9.75 pt | 19.5 pt |
+| kates | 14 px | 14 px | 10.5 pt | 21 pt |
+| fkp | 16 px | 16 px | 12 pt | 24 pt |
+
+"Native size" is the size to set (the em); "line height" is the distance between lines at that size, from each BDF's
+ascent and descent (lime's is the 10 px vector line described above).
+
+**Display scaling.** With desktop scaling at 200 % (common on 4K monitors), the desktop treats the screen as 96 DPI
+but draws two device pixels per logical pixel, so lime at 7.5 pt becomes 20 device pixels: still a clean multiple.
+In general, `device pixels = points × 1.333 × scale`; aim for a multiple of the native size. At fractional scaling
+fewer sizes qualify: at 150 %, lime is crisp at 10 pt (20 device pixels); at 125 %, at 12 pt (also 20).
+
+**Sizes from the old X11 days.** If you remember running these fonts as "lime 9" or "snap 10", that number came from
+a different world. The bitmap versions have exactly one size, and the core X11 font system named them by pixel size,
+plus a nominal point size at the X server's resolution: lime's name, `-artwiz-lime-medium-r-normal--10-110-75-75-…`,
+says 10 px, "11.0 pt", at 75×75 DPI. XFree86-era setups commonly ran at 75 or 100 DPI (sometimes 72), where a point
+size and a pixel size come out close together, and a font picker could only snap to the one size the bitmap had.
+Today's toolkits assume 96 DPI and scale vector fonts to any size, so the same number gives a bigger, blurrier font.
+Use the table above instead.
 
 
 ### Fontconfig configuration
