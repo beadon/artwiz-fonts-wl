@@ -96,9 +96,8 @@ Both limes use a 10 px line (8 px above the baseline, 2 below), like the classic
 terminal. The BDF declares 11 px; only a dozen accented capitals (À É Ô and so on) and ¥ need the extra row, and they
 overflow the line by 1 px.
 
-Each pixel becomes a square in the outline, so the fonts look exactly like the bitmaps. For a perfectly crisp result,
-use the font's pixel size or a multiple of it (lime: 10, 20, 30 px; kates: 14, 28 px). Other sizes still work and
-just look slightly uneven, like a scaled screenshot. On a 96 DPI screen, 10 px is 7.5 pt.
+Each pixel becomes a square in the outline, so the fonts look exactly like the bitmaps. See
+[Choosing a size](#choosing-a-size) for the sizes that render perfectly crisp.
 
 The DEC line-drawing glyphs that X11 fonts keep in slots 0x01-0x1F (as used by xterm) are mapped to their Unicode
 characters (`─ │ ┌ ┐ └ ┘ ├ ┤ ┬ ┴ ┼ ◆ ▒` and others), so box drawing works in modern terminals. Some were drawn
@@ -119,6 +118,49 @@ python3 scripts/check-ttf.py --advance 6 snap.bdf snap-narrow.ttf
 
 `--ascent N` sets the line's height above the baseline in pixels, instead of the BDF's `FONT_ASCENT` (pass the
 same option to `check-ttf.py`).
+
+
+### Choosing a size
+
+The vector fonts are perfectly crisp at the font's **native pixel size** and at whole multiples of it (2×, 3× …).
+Any other size works, but looks slightly uneven, like a screenshot scaled by a fraction.
+
+Most font pickers (GNOME Terminal, GTK and Qt apps, editors) take sizes in **points**, not pixels:
+
+    pixels = points × DPI / 72
+
+On a normal 96 DPI desktop, 1 pt is 1.33 px, so to ask for a given pixel size, set `points = pixels × 0.75`.
+So **lime at its native 10 px is size 7.5**, not 10. Size 9 gives 12 px (1.2×, uneven); 15 gives a crisp 20 px.
+Pickers that accept fractions (GNOME Terminal does) take `Lime Narrow Vector 7.5` directly.
+
+| Font | Native size | Line height | 96 DPI, 1× | 96 DPI, 2× |
+|---|---|---|---|---|
+| mints-mild | 8 px | 10 px | 6 pt | 12 pt |
+| mints-strong | 8 px | 9 px | 6 pt | 12 pt |
+| edges, gelly, lime, snap | 10 px | 10 px | 7.5 pt | 15 pt |
+| drift | 10 px | 11 px | 7.5 pt | 15 pt |
+| glisp | 11 px | 10 px | 8.25 pt | 16.5 pt |
+| anorexia, cure, nu | 11 px | 11 px | 8.25 pt | 16.5 pt |
+| aqui | 11 px | 13 px | 8.25 pt | 16.5 pt |
+| smoothansi | 13 px | 13 px | 9.75 pt | 19.5 pt |
+| kates | 14 px | 14 px | 10.5 pt | 21 pt |
+| fkp | 16 px | 16 px | 12 pt | 24 pt |
+
+"Native size" is the size to set (the em); "line height" is the distance between lines at that size, from each BDF's
+ascent and descent (lime's is the 10 px vector line described above).
+
+**Display scaling.** With desktop scaling at 200 % (common on 4K monitors), the desktop treats the screen as 96 DPI
+but draws two device pixels per logical pixel, so lime at 7.5 pt becomes 20 device pixels: still a clean multiple.
+In general, `device pixels = points × 1.333 × scale`; aim for a multiple of the native size. At fractional scaling
+fewer sizes qualify: at 150 %, lime is crisp at 10 pt (20 device pixels); at 125 %, at 12 pt (also 20).
+
+**Sizes from the old X11 days.** If you remember running these fonts as "lime 9" or "snap 10", that number came from
+a different world. The bitmap versions have exactly one size, and the core X11 font system named them by pixel size,
+plus a nominal point size at the X server's resolution: lime's name, `-artwiz-lime-medium-r-normal--10-110-75-75-…`,
+says 10 px, "11.0 pt", at 75×75 DPI. XFree86-era setups commonly ran at 75 or 100 DPI (sometimes 72), where a point
+size and a pixel size come out close together, and a font picker could only snap to the one size the bitmap had.
+Today's toolkits assume 96 DPI and scale vector fonts to any size, so the same number gives a bigger, blurrier font.
+Use the table above instead.
 
 
 ### Fontconfig configuration
